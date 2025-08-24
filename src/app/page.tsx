@@ -1,95 +1,151 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+"use client";
+import theme from "@/theme/theme";
+import {
+  Box,
+  Container,
+  Grid,
+  Paper,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  TextField,
+} from "@mui/material";
+import React, { InputHTMLAttributes, useEffect, useState } from "react";
+import axios from "axios";
 
 export default function Home() {
-  return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol>
-          <li>
-            Get started by editing <code>src/app/page.tsx</code>.
-          </li>
-          <li>Save and see your changes instantly.</li>
-        </ol>
+  const [valueSearch, setValueSearch] = useState<string>("");
+  const [dataRow, setDataRow] = useState<any>([]);
+  const [tempData, setTempData] = useState<any>([]);
 
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+  const fetchData = async (): Promise<void> => {
+    const response = await axios.get(
+      `https://jsonplaceholder.typicode.com/users`
+    );
+    // console.log("response", response);
+
+    if (response.status == 200) {
+      setDataRow(response.data);
+      setTempData(response.data);
+    }
+  };
+
+  const handlerKeyDowm = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    // console.log("keydown", event);
+  };
+
+  const handlerChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    // console.log("change", event);
+    // console.log(event.target.value);
+
+    let valFilter = event.target.value;
+
+    let dataBySearch = [];
+
+    if (valFilter) {
+      dataBySearch = dataRow.filter((obj: any) => {
+        let strName: string = obj.name;
+        let strEmail: string = obj.email;
+        if (
+          strName.toLowerCase().startsWith(valFilter.toLowerCase()) ||
+          strEmail.toLowerCase().startsWith(valFilter.toLowerCase())
+        ) {
+          return obj;
+        }
+      });
+    } else {
+      dataBySearch = [...tempData];
+    }
+
+    setDataRow(dataBySearch);
+    setValueSearch(event.target.value);
+  };
+
+  useEffect(() => {
+    // console.log("init");
+    fetchData();
+  }, []);
+
+  function calculateDiscountedPrice(price: number, discount: number): number {
+    if (discount > 0 && discount < 100) {
+      return price - price * (discount / 100);
+    }
+    return price;
+  }
+
+  return (
+    <Grid container spacing={2}>
+      <Grid size={12}>
+        <Paper
+          elevation={2}
+          sx={{
+            minHeight: "100vh",
+            display: "flex",
+            flexDirection: "column",
+            padding: 2,
+          }}
+        >
+          <Grid
+            size={12}
+            sx={{
+              marginBottom: 2,
+            }}
           >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={styles.secondary}
-          >
-            Read our docs
-          </a>
-        </div>
-      </main>
-      <footer className={styles.footer}>
-        <a
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
+            <Grid size={6}>
+              <TextField
+                id={"search"}
+                name={"search"}
+                value={valueSearch}
+                onChange={handlerChange}
+                onKeyDown={handlerKeyDowm}
+                placeholder={"Search name or email"}
+                size={"small"}
+                variant={"outlined"}
+                fullWidth
+              />
+            </Grid>
+            <Grid size={6}></Grid>
+          </Grid>
+
+          <Grid size={12}>
+            <TableContainer component={Paper}>
+              <Table aria-label="simple table">
+                <TableHead>
+                  <TableRow>
+                    <TableCell align={"center"} width={"50%"} component={"th"}>
+                      Name
+                    </TableCell>
+                    <TableCell align={"center"} width={"50%"} component={"th"}>
+                      Email
+                    </TableCell>
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {dataRow.length > 0 ? (
+                    dataRow.map((row: any, i_row: number) => (
+                      <TableRow key={i_row}>
+                        <TableCell component="td">{row.name}</TableCell>
+                        <TableCell component="td">{row.email}</TableCell>
+                      </TableRow>
+                    ))
+                  ) : (
+                    <TableRow>
+                      <TableCell
+                        component="td"
+                        colSpan={2}
+                        align={"center"}
+                      >{`Data is not found.`}</TableCell>
+                    </TableRow>
+                  )}
+                </TableBody>
+              </Table>
+            </TableContainer>
+          </Grid>
+        </Paper>
+      </Grid>
+    </Grid>
   );
 }
